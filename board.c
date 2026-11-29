@@ -57,3 +57,9 @@ void board_set_line(Board *b, const Move *m)
     else
         b->vline[m->r][m->c] = 1;
 }
+
+int box_sides(const Board *b, int r, int c)
+{
+    return b->hline[r][c] + b->hline[r + 1][c] +
+           b->vline[r][c] + b->vline[r][c + 1];
+}
