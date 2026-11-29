@@ -16,12 +16,13 @@ typedef enum { LINE_H, LINE_V } LineType;
 
 typedef struct {
     LineType type;
-    int r, c;   /* top-left dot of the line */
+    int r, c;
 } Move;
 
 void board_init(Board *b);
 void board_print(const Board *b);
 int  board_line_taken(const Board *b, const Move *m);
 void board_set_line(Board *b, const Move *m);
+int  box_sides(const Board *b, int r, int c);
 
 #endif
