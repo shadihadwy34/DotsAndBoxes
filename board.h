@@ -1,5 +1,6 @@
 #ifndef BOARD_H
 #define BOARD_H
+#include <stdio.h>
 
 #define DOT_ROWS 5
 #define DOT_COLS 6
@@ -21,6 +22,7 @@ typedef struct {
 
 void board_init(Board *b);
 void board_print(const Board *b);
+void board_print_to(FILE *out, const Board *b);
 int  board_line_taken(const Board *b, const Move *m);
 void board_set_line(Board *b, const Move *m);
 int  box_sides(const Board *b, int r, int c);
