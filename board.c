@@ -16,32 +16,37 @@ void board_init(Board *b)
             b->owner[r][c] = ' ';
 }
 
-void board_print(const Board *b)
+void board_print_to(FILE *out, const Board *b)
 {
-    printf("  ");
+    fprintf(out, "  ");
     for (int c = 0; c < DOT_COLS; c++)
-        printf("%d ", c);
-    printf("\n");
+        fprintf(out, "%d ", c);
+    fprintf(out, "\n");
 
     for (int r = 0; r < DOT_ROWS; r++) {
-        printf("%d ", r);
+        fprintf(out, "%d ", r);
         for (int c = 0; c < DOT_COLS; c++) {
-            printf(".");
+            fprintf(out, ".");
             if (c < BOX_COLS)
-                printf("%c", b->hline[r][c] ? '-' : ' ');
+                fprintf(out, "%c", b->hline[r][c] ? '-' : ' ');
         }
-        printf("\n");
+        fprintf(out, "\n");
 
         if (r < BOX_ROWS) {
-            printf("  ");
+            fprintf(out, "  ");
             for (int c = 0; c < DOT_COLS; c++) {
-                printf("%c", b->vline[r][c] ? '|' : ' ');
+                fprintf(out, "%c", b->vline[r][c] ? '|' : ' ');
                 if (c < BOX_COLS)
-                    printf("%c", b->owner[r][c]);
+                    fprintf(out, "%c", b->owner[r][c]);
             }
-            printf("\n");
+            fprintf(out, "\n");
         }
     }
+}
+
+void board_print(const Board *b)
+{
+    board_print_to(stdout, b);
 }
 
 int board_line_taken(const Board *b, const Move *m)
