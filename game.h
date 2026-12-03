@@ -5,7 +5,7 @@
 
 typedef struct {
     Board board;
-    char  current;        /* 'A' or 'B' */
+    char  current;        
     int   score_a;
     int   score_b;
     int   boxes_claimed;
