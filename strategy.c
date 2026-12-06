@@ -167,16 +167,16 @@ Move strategy_choose_move(const Game *g)
         if (count_adjacent(&g->board, &list[i], 2) == 0)
             safe[safe_count++] = list[i];
 
-        if (safe_count > 0) {
-            static int seeded = 0;
-            if (!seeded) {
-                const char *seed = getenv("DB_SEED");
-                srand(seed ? (unsigned)atoi(seed) : (unsigned)time(NULL));
-                seeded = 1;
-            }
-            return safe[rand() % safe_count];
+    if (safe_count > 0) {
+        static int seeded = 0;
+        if (!seeded) {
+            const char *seed = getenv("DB_SEED");
+            srand(seed ? (unsigned)atoi(seed) : (unsigned)time(NULL));
+            seeded = 1;
         }
-        
+        return safe[rand() % safe_count];
+    }
+
     int best_index = 0;
     int best_given = 1000;
 
