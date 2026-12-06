@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <string.h>
+#include <unistd.h>
 #include "board.h"
 #include "input.h"
 #include "game.h"
@@ -9,25 +11,60 @@ static int choose_mode(void)
     char buf[64];
 
     for (;;) {
-        printf("Select mode:\n  1) Two players\n  2) Play against the bot\nChoice: ");
+        printf("Select mode:\n"
+               "  1) Two players (same console)\n"
+               "  2) Play against the bot\n"
+               "  3) Host a network game\n"
+               "  4) Join a network game\n"
+               "Choice: ");
         if (fgets(buf, sizeof buf, stdin) == NULL)
             return 0;
-        if (buf[0] == '1' && buf[1] == '\n')
-            return 1;
-        if (buf[0] == '2' && buf[1] == '\n')
-            return 2;
-        printf("Invalid choice. Enter 1 or 2.\n");
+        if (buf[0] >= '1' && buf[0] <= '4' && buf[1] == '\n')
+            return buf[0] - '0';
+        printf("Invalid choice. Enter 1, 2, 3 or 4.\n");
     }
 }
 
-int main(void)
+static int host_game(void)
+{
+    pid_t pid = fork();
+
+    if (pid < 0) {
+        perror("fork");
+        return 1;
+    }
+    if (pid == 0) {
+        if (freopen("/dev/null", "w", stdout) == NULL)
+            _exit(1);
+        execl("./dbserver", "dbserver", (char *)NULL);
+        _exit(1);
+    }
+
+    sleep(1);
+    execl("./dbclient", "dbclient", "127.0.0.1", (char *)NULL);
+    perror("dbclient");
+    return 1;
+}
+
+static int join_game(void)
+{
+    char ip[64];
+
+    printf("Server IP address: ");
+    fflush(stdout);
+    if (fgets(ip, sizeof ip, stdin) == NULL)
+        return 1;
+    ip[strcspn(ip, "\r\n")] = '\0';
+
+    execl("./dbclient", "dbclient", ip, (char *)NULL);
+    perror("dbclient");
+    return 1;
+}
+
+static int play_local(int mode)
 {
     Game g;
     Move m;
-    int mode = choose_mode();
-
-    if (mode == 0)
-        return 0;
 
     game_init(&g);
     board_print(&g.board);
@@ -59,4 +96,17 @@ int main(void)
 
     game_print_result(&g);
     return 0;
+}
+
+int main(void)
+{
+    int mode = choose_mode();
+
+    if (mode == 0)
+        return 0;
+    if (mode == 3)
+        return host_game();
+    if (mode == 4)
+        return join_game();
+    return play_local(mode);
 }
